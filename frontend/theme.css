@@ -1,0 +1,118 @@
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@200;300;400;600;700&display=swap");
+
+:root {
+  --black: #eaeaea;
+  --gold: #d4af37;
+  --bg-dark: #121212;
+  --text-dark: #f5f5f5;
+  --border-dark: rgba(255, 215, 0, 0.2);
+  --gray-dark: #999;
+}
+
+body {
+  background: var(--bg-dark);
+  color: var(--text-dark);
+}
+
+.heading {
+  color: var(--text-dark);
+}
+
+.btn {
+  background: var(--bg-dark);
+  color: var(--text-dark);
+  border-color: var(--gold);
+}
+
+.btn:hover {
+  background: var(--gold);
+  color: #000;
+}
+
+header {
+  background: #1a1a1a;
+  box-shadow: 0 0.5rem 1rem rgba(212, 175, 55, 0.1);
+}
+
+header .logo,
+header .navbar a,
+header .icons a,
+#menu-bar {
+  color: var(--text-dark);
+  border-color: transparent;
+  background: transparent;
+}
+
+header .navbar a:hover,
+header .icons a:hover,
+#menu-bar:hover {
+  color: var(--gold);
+  background: transparent;
+}
+
+.home .slide-container .slide .content h3,
+.home .slide-container .slide .content span,
+.home .slide-container .slide .content p {
+  color: var(--text-dark);
+}
+
+.service .box-container,
+.products .box-container .box,
+.featured .row,
+.review .box-container .box,
+.footer .box-container {
+  background: #1e1e1e;
+  border-color: var(--border-dark);
+}
+
+.service .box-container .box h3,
+.products .box-container .box .content h3,
+.products .box-container .box .content .price,
+.featured .row .content h3,
+.featured .row .content .price,
+.footer .box-container .box h3 {
+  color: var(--text-dark);
+}
+
+.products .box-container .box .content .price span,
+.featured .row .content .price span,
+.footer .box-container .box a,
+.review .box-container .box p,
+.service .box-container .box p {
+  color: var(--gray-dark);
+}
+
+.products .box-container .box .icons a,
+header .navbar a,
+.footer .box-container .credit span {
+  background: transparent;
+  color: var(--text-dark);
+  border-color: rgba(255, 215, 0, 0.2);
+}
+
+.products .box-container .box .icons a:hover {
+  background: var(--gold);
+  color: #000;
+}
+
+.footer .box-container .box a:hover {
+  color: var(--gold);
+}
+
+.footer .box-container .credit {
+  color: var(--gray-dark);
+  border-color: var(--border-dark);
+}
+
+/* Navbar Responsive Dark Mode */
+@media (max-width: 768px) {
+  header .navbar {
+    background: #1a1a1a;
+    border-top: 0.1rem solid var(--border-dark);
+  }
+  header .navbar a {
+    background: transparent;
+    color: var(--text-dark);
+    border-color: transparent;
+  }
+}

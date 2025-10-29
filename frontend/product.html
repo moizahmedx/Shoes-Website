@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shoes E-Commerce</title>
+
+    <!-- font awesome cdn link  -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"
+    />
+
+    <!-- custom css file link  -->
+    <link rel="stylesheet" href="style.css" />
+
+    <link rel="stylesheet" href="theme.css" id="theme-style" disabled />
+
+    <!-- admin styles -->
+    <style>
+      .admin-panel {
+        background: white;
+        padding: 15px 30px;
+        margin: 80px 0 0 0;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgb(0 0 0 / 0.1);
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+
+      .admin-btn {
+        background: #007bff;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        margin: 5px;
+        transition: background 0.3s;
+      }
+
+      .admin-btn:hover {
+        background: #0056b3;
+      }
+
+      .admin-btn.edit {
+        background: #28a745;
+      }
+
+      .admin-btn.edit:hover {
+        background: #1e7e34;
+      }
+
+      .admin-btn.delete {
+        background: #dc3545;
+      }
+
+      .admin-btn.delete:hover {
+        background: #c82333;
+      }
+
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.4);
+      }
+
+      .modal-content {
+        background-color: #fefefe;
+        margin: 5% auto;
+        padding: 20px;
+        border: 1px solid #888;
+        width: 80%;
+        max-width: 500px;
+        border-radius: 10px;
+      }
+
+      .close {
+        color: #aaa;
+        float: right;
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+
+      .close:hover {
+        color: #000;
+      }
+
+      .form-group {
+        margin-bottom: 15px;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+      }
+
+      .form-group input {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        box-sizing: border-box;
+      }
+
+      .loading {
+        text-align: center;
+        padding: 20px;
+        font-size: 18px;
+      }
+
+      .error {
+        color: #dc3545;
+        text-align: center;
+        padding: 20px;
+      }
+
+      .success {
+        color: #28a745;
+        text-align: center;
+        padding: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- header section starts  -->
+
+    <header>
+      <div id="menu-bar" class="fas fa-bars"></div>
+
+      <a href="#" class="logo"><b>nike</b></a>
+
+      <nav class="navbar">
+        <a href="index.html">home</a>
+        <a href="product.html">products</a>
+        <a href="featured.html">featured</a>
+        <a href="service.html">service</a>
+        <a href="review.html">review</a>
+      </nav>
+
+      <div class="icons">
+        <a href="#" class="fas fa-heart"></a>
+        <a href="#" class="fas fa-shopping-cart"></a>
+        <a href="#" class="fas fa-user"></a>
+        <button class="btn" style="margin-left: 1.5rem" onclick="toggleTheme()">
+          Toggle Theme
+        </button>
+      </div>
+    </header>
+
+    <!-- header section ends -->
+
+    <!-- Admin Panel Section -->
+    <section class="admin-panel">
+      <h2>Admin Panel</h2>
+      <button class="admin-btn" onclick="openModal('create')">
+        <i class="fas fa-plus"></i> Add New Product
+      </button>
+      <button class="admin-btn" onclick="loadProducts()">
+        <i class="fas fa-sync"></i> Refresh Products
+      </button>
+    </section>
+
+    <!-- products section starts  -->
+
+    <section class="products" id="products">
+      <h1 class="heading">latest <span>products</span></h1>
+
+      <div id="loading" class="loading">
+        <i class="fas fa-spinner fa-spin"></i> Loading products...
+      </div>
+
+      <div id="error" class="error" style="display: none"></div>
+
+      <div id="products-container" class="box-container"></div>
+    </section>
+
+    <!-- products section ends -->
+
+    <!-- Create/Edit Product Modal -->
+    <div id="productModal" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <h2 id="modalTitle">Add New Product</h2>
+        <form id="productForm">
+          <input type="hidden" id="productId" name="id" />
+
+          <div class="form-group">
+            <label for="productName">Product Name:</label>
+            <input type="text" id="productName" name="name" required />
+          </div>
+
+          <div class="form-group">
+            <label for="productPrice">Price ($):</label>
+            <input
+              type="number"
+              id="productPrice"
+              name="price"
+              step="0.01"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="productImage">Image URL:</label>
+            <input type="url" id="productImage" name="image" required />
+          </div>
+
+          <button type="submit" class="admin-btn">
+            <i class="fas fa-save"></i> Save Product
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="closeDeleteModal()">&times;</span>
+        <h2>Confirm Delete</h2>
+        <p>Are you sure you want to delete this product?</p>
+        <input type="hidden" id="deleteProductId" />
+        <button class="admin-btn delete" onclick="deleteProduct()">
+          <i class="fas fa-trash"></i> Delete
+        </button>
+        <button class="admin-btn" onclick="closeDeleteModal()">
+          <i class="fas fa-times"></i> Cancel
+        </button>
+      </div>
+    </div>
+
+    <!-- footer section start -->
+    <div class="footer">
+      <div class="box-container">
+        <div class="box">
+          <h3>our stores</h3>
+          <a href="#">Karachi</a>
+          <a href="#">Faisalabad</a>
+          <a href="#">Lahore</a>
+          <a href="#">Islamabad</a>
+          <a href="#">Quetta</a>
+          <a href="#">Peshawar</a>
+        </div>
+
+        <div class="box">
+          <h3>quick links</h3>
+          <a href="index.html">home</a>
+          <a href="product.html">products</a>
+          <a href="featured.html">featured</a>
+          <a href="service.html">service</a>
+          <a href="review.html">review</a>
+        </div>
+
+        <div class="box">
+          <h3>extra links</h3>
+          <a href="#">demo 1</a>
+          <a href="#">demo 2</a>
+          <a href="#">demo 3</a>
+          <a href="#">demo 4</a>
+        </div>
+
+        <div class="box">
+          <h3>follow us</h3>
+          <a href="#">facebook</a>
+          <a href="#">twitter</a>
+          <a href="#">instagram</a>
+          <a href="#">linkedin</a>
+        </div>
+
+        <div class="credit">
+          created by <span> Moiz Ahmed </span> | all rights reserved
+        </div>
+      </div>
+    </div>
+
+    <!-- footer section end -->
+    <script src="theme-toggle.js"></script>
+
+    <!-- JavaScript for CRUD Operations -->
+    <script>
+      // API endpoints
+      const API_BASE = "../backend/shoes";
+      const CREATE_URL = `${API_BASE}/create.php`;
+      const READ_URL = `${API_BASE}/read.php`;
+      const UPDATE_URL = `${API_BASE}/update.php`;
+      const DELETE_URL = `${API_BASE}/delete.php`;
+
+      // Load products on page load
+      document.addEventListener("DOMContentLoaded", function () {
+        loadProducts();
+        setupFormSubmit();
+      });
+
+      // Load products from API
+      async function loadProducts() {
+        const loading = document.getElementById("loading");
+        const error = document.getElementById("error");
+        const container = document.getElementById("products-container");
+
+        loading.style.display = "block";
+        error.style.display = "none";
+        container.innerHTML = "";
+
+        try {
+          const response = await fetch(READ_URL);
+          const data = await response.json();
+
+          if (data.success) {
+            displayProducts(data.data);
+          } else {
+            throw new Error(data.message || "Failed to load products");
+          }
+        } catch (err) {
+          error.style.display = "block";
+          error.textContent = "Error loading products: " + err.message;
+        } finally {
+          loading.style.display = "none";
+        }
+      }
+
+      // Display products in the container
+      function displayProducts(products) {
+        const container = document.getElementById("products-container");
+
+        if (products.length === 0) {
+          container.innerHTML =
+            '<p style="text-align: center; grid-column: 1/-1;">No products found.</p>';
+          return;
+        }
+
+        products.forEach((product) => {
+          const productBox = createProductBox(product);
+          container.appendChild(productBox);
+        });
+      }
+
+      // Create product box HTML
+      function createProductBox(product) {
+        const box = document.createElement("div");
+        box.className = "box";
+        box.innerHTML = `
+        <div class="icons">
+            <a href="#" class="fas fa-heart"></a>
+            <a href="#" class="fas fa-share"></a>
+            <a href="#" class="fas fa-eye"></a>
+        </div>
+        <img src="${
+          product.image.startsWith("http") ||
+          product.image.startsWith("images/")
+            ? product.image
+            : "images/" + product.image
+        }" alt="${product.name}">
+        <div class="content">
+            <h3>${product.name}</h3>
+            <div class="price">$${parseFloat(product.price).toFixed(2)}</div>
+            <div class="stars">
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="far fa-star"></i>
+            </div>
+            <a href="#" class="btn">add to cart</a>
+            <div style="margin-top: 10px;">
+                <button class="admin-btn edit" onclick="editProduct(${
+                  product.id
+                }, '${product.name}', ${product.price}, '${product.image}')">
+                    <i class="fas fa-edit"></i> Edit
+                </button>
+                <button class="admin-btn delete" onclick="confirmDelete(${
+                  product.id
+                })">
+                    <i class="fas fa-trash"></i> Delete
+                </button>
+            </div>
+        </div>
+    `;
+        return box;
+      }
+
+      // Modal functions
+      function openModal(mode) {
+        const modal = document.getElementById("productModal");
+        const title = document.getElementById("modalTitle");
+        const form = document.getElementById("productForm");
+
+        if (mode === "create") {
+          title.textContent = "Add New Product";
+          form.reset();
+          document.getElementById("productId").value = "";
+        }
+
+        modal.style.display = "block";
+      }
+
+      function closeModal() {
+        document.getElementById("productModal").style.display = "none";
+      }
+
+      function closeDeleteModal() {
+        document.getElementById("deleteModal").style.display = "none";
+      }
+
+      // Edit product
+      function editProduct(id, name, price, image) {
+        openModal("edit");
+        document.getElementById("modalTitle").textContent = "Edit Product";
+        document.getElementById("productId").value = id;
+        document.getElementById("productName").value = name;
+        document.getElementById("productPrice").value = price;
+        document.getElementById("productImage").value = image;
+      }
+
+      // Confirm delete
+      function confirmDelete(id) {
+        document.getElementById("deleteProductId").value = id;
+        document.getElementById("deleteModal").style.display = "block";
+      }
+
+      // Setup form submission
+      function setupFormSubmit() {
+        document
+          .getElementById("productForm")
+          .addEventListener("submit", async function (e) {
+            e.preventDefault();
+
+            const formData = new FormData(this);
+            const product = {
+              id: formData.get("id"),
+              name: formData.get("name"),
+              price: parseFloat(formData.get("price")),
+              image: formData.get("image"),
+            };
+
+            const isUpdate = product.id !== "";
+            const url = isUpdate ? UPDATE_URL : CREATE_URL;
+
+            try {
+              const response = await fetch(url, {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify(product),
+              });
+
+              const data = await response.json();
+
+              if (data.success) {
+                alert(data.message);
+                closeModal();
+                loadProducts();
+              } else {
+                alert("Error: " + data.message);
+              }
+            } catch (err) {
+              alert("Error: " + err.message);
+            }
+          });
+      }
+
+      // Delete product
+      async function deleteProduct() {
+        const id = document.getElementById("deleteProductId").value;
+
+        try {
+          const response = await fetch(DELETE_URL, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ id: parseInt(id) }),
+          });
+
+          const data = await response.json();
+
+          if (data.success) {
+            alert(data.message);
+            closeDeleteModal();
+            loadProducts();
+          } else {
+            alert("Error: " + data.message);
+          }
+        } catch (err) {
+          alert("Error: " + err.message);
+        }
+      }
+
+      // Close modals when clicking outside
+      window.onclick = function (event) {
+        const productModal = document.getElementById("productModal");
+        const deleteModal = document.getElementById("deleteModal");
+
+        if (event.target === productModal) {
+          closeModal();
+        }
+        if (event.target === deleteModal) {
+          closeDeleteModal();
+        }
+      };
+    </script>
+  </body>
+</html>
